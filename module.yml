@@ -1,0 +1,26 @@
+# Copyright (c) 2026 Analog Devices, Inc.
+# SPDX-License-Identifier: BSD-3-Clause
+
+# capi-maxim module descriptor.
+#
+# This file has only the fields that the capi SDK reads (see
+# capi/sdk/cmake/module_parser.cmake). For a platform these are name, type,
+# version, build.cmake.toolchain and build.cmake.vendor_sdk. They name the
+# toolchain file and the vendor SDK script.
+#
+# Sources are not listed here. CMakeLists.txt selects the MXC wrapper
+# platform/<periph>/maxim_mxc_<periph>_<die>.c from the die of the TARGET.
+# Chips and boards are not listed either. sdk/chips/*.cmake and boards/*/ are
+# the list, found by TARGET and BOARD.
+name: capi-maxim
+type: platform
+version: "0.9.0"
+description: "CAPI Maxim platform backend (multi-chip: MAX32650/32655/32660/32662/32665/32670/32672/32690/78000)"
+
+# The capi version this backend is written against.
+capi_version_requirement: ">=0.9.0"
+
+build:
+  cmake:
+    toolchain: toolchain/toolchain.cmake
+    vendor_sdk: sdk/maxim_platform_sdk.cmake

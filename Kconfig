@@ -1,0 +1,103 @@
+# Copyright (c) 2026 Analog Devices, Inc.
+# SPDX-License-Identifier: BSD-3-Clause
+
+menu "CAPI Platform Interfaces"
+
+config PLATFORM_DRIVERS
+	bool "Enable Platform Drivers"
+	default n
+
+config UART
+	bool "Enable UART"
+	default n
+
+config GPIO
+	bool "Enable GPIO"
+	default n
+
+config IRQ
+	bool "Enable IRQ"
+	default n
+
+config SPI
+	bool "Enable SPI"
+	default n
+
+config I2C
+	bool "Enable I2C"
+	default n
+
+endmenu
+
+menuconfig MAXIM
+	bool "Maxim Platform Drivers"
+	default n
+	help
+	  Enable support for Maxim platform drivers.
+
+if MAXIM
+
+choice
+	prompt "Maxim SoC"
+	default MAXIM_MAX32655
+
+config MAXIM_MAX32650
+	bool "MAX32650"
+
+config MAXIM_MAX32655
+	bool "MAX32655"
+
+config MAXIM_MAX32660
+	bool "MAX32660"
+
+config MAXIM_MAX32662
+	bool "MAX32662"
+
+config MAXIM_MAX32665
+	bool "MAX32665"
+
+config MAXIM_MAX32670
+	bool "MAX32670"
+
+config MAXIM_MAX32672
+	bool "MAX32672"
+
+config MAXIM_MAX32690
+	bool "MAX32690"
+
+config MAXIM_MAX78000
+	bool "MAX78000"
+
+endchoice
+
+config UART_MAXIM
+	bool "Enable Maxim UART driver"
+	depends on UART
+	default n
+
+config UART_STDIO_MAXIM
+	bool "Enable Maxim UART STDIO driver"
+	depends on UART
+	default n
+
+config GPIO_MAXIM
+	bool "Enable Maxim GPIO driver"
+	depends on GPIO
+	default n
+
+config IRQ_MAXIM
+	bool "Enable Maxim IRQ (NVIC) driver"
+	depends on IRQ
+	default n
+
+config SPI_MAXIM
+	bool "Enable Maxim SPI driver"
+	depends on SPI
+	default n
+
+config I2C_MAXIM
+	bool "Enable Maxim I2C driver"
+	depends on I2C
+	default n
+
+endif # MAXIM

@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Analog Devices, Inc.
+# SPDX-License-Identifier: BSD-3-Clause
+
+# Board setup for max32666fthr: BSP location and compile definitions
+get_filename_component(_BOARD_DIR "${CMAKE_CURRENT_LIST_DIR}" ABSOLUTE)
+
+set(CAPI_MAXIM_BOARD_BSP_DIR "${_BOARD_DIR}/bsp")
+set(CAPI_MAXIM_BOARD_BSP_SRC "${_BOARD_DIR}/bsp/parameters.c")
+
+# Forward the CONFIG_* symbols that parameters.h tests. Kconfig symbols
+# exist only as CMake cache variables (see capi/sdk/cmake/kconfig.cmake), not
+# in a C header. parameters.h declares the GPIO configs
+# only if project.conf enables the interface.
+if(CONFIG_GPIO_MAXIM)
+    add_compile_definitions(CONFIG_GPIO_MAXIM)
+endif()

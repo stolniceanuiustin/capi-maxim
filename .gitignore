@@ -1,0 +1,23 @@
+# Build artifacts
+build/
+build-*/
+
+# Object files
+*.o
+*.d
+*.a
+*.elf
+*.hex
+*.bin
+*.map
+
+# Python
+__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
