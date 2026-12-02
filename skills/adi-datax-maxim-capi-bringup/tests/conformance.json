@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "cases": [
+    {
+      "id": "bringup-max78000",
+      "prompt": "I have a MAX78000FTHR and a fresh Debian install, get a CAPI hello world running on it",
+      "expect": "trigger",
+      "contract": {
+        "pattern": "^MAXIM CAPI BRINGUP: (READY|INCOMPLETE) - "
+      }
+    },
+    {
+      "id": "setup-tools",
+      "prompt": "I installed the Maxim SDK on Ubuntu, now help me build and flash a CAPI app on my Maxim board",
+      "expect": "trigger"
+    },
+    {
+      "id": "flash-max32655",
+      "prompt": "How do I build and flash capi-hello-world on a MAX32655FTHR from WSL?",
+      "expect": "trigger"
+    },
+    {
+      "id": "alif-no-trigger",
+      "prompt": "Build capi-hello-world for the Alif E8 devkit and flash it with SETOOLS",
+      "expect": "no-trigger"
+    },
+    {
+      "id": "driver-no-trigger",
+      "prompt": "Write a no-OS driver for the ADXL355 PMOD",
+      "expect": "no-trigger"
+    }
+  ]
+}
