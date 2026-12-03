@@ -6,7 +6,7 @@ compatibility: Linux host (arm64 or x86-64) with a CAPI workspace ($CAPI_WORKSPA
 metadata:
   displayName: "Maxim MAX78000FTHR / MAX32655FTHR with Pmods, CAPI and IIO (ADI DataX™)"
   program: datax
-  version: "1.2.0"
+  version: "1.2.1"
   home: "capi-maxim/skills/datax-capi-maxim"
   owner: "@stolniceanuiustin"
   maintainers: "@stolniceanuiustin"
@@ -315,6 +315,7 @@ Start with the output contract line, then:
   environment variables set in the login shell.
 - Reads `~/serial.log` and device listings itself; it does not open the serial port, and relies on
   the user running `serial-log`.
-- IIO only with the EVAL-ADXL355-PMDZ, attribute-only (no buffer, no streaming), and not yet run
+- IIO only with the EVAL-ADXL355-PMDZ, attribute-only (`iio_info` and `iio_attr` read the values;
+  there is no buffer, so `iio_rwdev` does not work), and not yet run
   on hardware; the AD5592R is console only. The no-OS-click IIO example itself has no Maxim
   preset: the IIO app is written like the console app.
