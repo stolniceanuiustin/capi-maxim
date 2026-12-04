@@ -1,42 +1,43 @@
 ---
 name: datax-capi-maxim
-description: Write, build, flash and run a CAPI app for ADI DataX™ on a Maxim MAX78000FTHR or MAX32655FTHR, made to what the user asks, with an EVAL-ADXL355-PMDZ or EVAL-AD5592R-PMDZ Pmod, on the console or (ADXL355) as an IIO device read with libiio. The board and Pmod facts (wiring, pins, SPI mode, required setup, expected readings) come from READMEs in capi-maxim and no-OS-click. Use when the datax-capi skill sends you here after the user picked Maxim. Do NOT use it on its own; start with datax-capi, which asks the family first and holds the output contract and the serial-log console viewer.
+description: Build, flash and run a CAPI console app that prints the values of the Pmod (or an app made to what the user asks) on a Maxim MAX78000FTHR or MAX32655FTHR, with an EVAL-ADXL355-PMDZ or EVAL-AD5592R-PMDZ Pmod, on the console or as an IIO device read with libiio. The board and Pmod facts (wiring, pins, SPI mode, required setup, expected readings, validated combinations) come from READMEs in capi-maxim and no-OS-click. Use it when the datax-no-os skill sends you here after the user picked Maxim. Do NOT use it on its own: start with datax-no-os, which asks the family first and holds the output contract and the serial-log console viewer.
 license: Apache-2.0
-compatibility: Linux host (arm64 or x86-64) with a CAPI workspace ($CAPI_WORKSPACE) holding capi, capi-maxim, no-OS-click and the Maxim MSDK, plus the Arm GNU toolchain, cmake, ninja and the ADI OpenOCD; for the IIO app also libiio's CAPI port ($CAPI_WORKSPACE/libiio) and libiio 1.x host tools. Needs the datax-capi skill installed next to it. Needs no network access.
+compatibility: Linux host (arm64 or x86-64) with a CAPI workspace ($CAPI_WORKSPACE) holding capi, capi-maxim, no-OS-click and the Maxim MSDK, plus the Arm GNU toolchain, cmake, ninja and the ADI OpenOCD; for the IIO app also libiio's CAPI port ($CAPI_WORKSPACE/libiio) and libiio 1.x host tools. Needs the datax-no-os skill installed next to it. Needs no network access.
 metadata:
   displayName: "Maxim MAX78000FTHR / MAX32655FTHR with Pmods, CAPI and IIO (ADI DataX™)"
   program: datax
-  version: "1.2.1"
+  version: "1.2.0"
   home: "capi-maxim/skills/datax-capi-maxim"
   owner: "@stolniceanuiustin"
-  maintainers: "@stolniceanuiustin"
+  maintainers: "@stolniceanuiustin @Nicolae-daniel-Deaconescu_adi"
 ---
 
-# ADI DataX™ CAPI apps on Maxim MAX78000FTHR and MAX32655FTHR with Pmods
+# Maxim MAX78000FTHR and MAX32655FTHR: Pmods
 
 Goal: the user says what they want ("print the acceleration", "set the DAC to 1 V and read it
 back", "blink the LED when it tilts", "read the accelerometer with iio_info"); you **write that
 application yourself**, build it, flash it, and show it running. No finished app ships with this
 skill. There are two kinds of app:
 
-- **Console app** (the default): prints on the board's console, read with `serial-log`.
+- **Console app** (the default): prints the Pmod's values on the board's console, read with
+  `serial-log`. The user is not asked what to build: this is what you build, unless their request
+  names something else.
 - **IIO app**: serves the Pmod's part to libiio clients (`iio_info`, `iio_attr`, Scopy) over the
-  console UART. Only for the **EVAL-ADXL355-PMDZ**, whose driver has an IIO device; the AD5592R
-  has none in no-OS-click, so for it offer the console app. Build the IIO app **only when the user
+  console UART. For both Pmods: the **EVAL-ADXL355-PMDZ** and the **EVAL-AD5592R-PMDZ** have an
+  IIO device in no-OS-click (`feature/iio`). Build the IIO app **only when the user
   chose it or named IIO, libiio, `iio_info`, `iio_attr` or Scopy**; never go on to it by yourself.
-  It has not been run on hardware yet: say so before you start.
 
 This skill holds the steps only. Every fact about a board or a Pmod (the hat and its jumpers, the
-pins, the SPI mode, the required setup, the critical code, expected readings and the known
-pitfalls) is in a README in the repos. Read them before writing code, and follow them where they
-say a detail matters:
+pins, the SPI mode, the required setup, the critical code, expected readings, what has been run
+on hardware and every pitfall found so far) is in a README in the repos. Read them before writing
+code, and follow them where they say a detail matters:
 
 | Choice | README |
 |---|---|
 | MAX78000FTHR | `$CAPI_WORKSPACE/capi-maxim/boards/max78000fthr/README.md` |
 | MAX32655FTHR | `$CAPI_WORKSPACE/capi-maxim/boards/max32655fthr/README.md` |
-| EVAL-ADXL355-PMDZ | `$CAPI_WORKSPACE/no-OS-click/drivers/accel/adxl355/README.md` |
-| EVAL-AD5592R-PMDZ | `$CAPI_WORKSPACE/no-OS-click/drivers/adc-dac/ad5592r/README.md` |
+| EVAL-ADXL355-PMDZ | `SKILL_DIR/assets/apps/adxl355/README.md` |
+| EVAL-AD5592R-PMDZ | `SKILL_DIR/assets/apps/ad5592r/README.md` |
 
 Below, `BOARD_README` is the chosen board's README and `PMOD_README` the chosen Pmod's.
 
@@ -46,26 +47,29 @@ the commands you run, and report outcomes rather than raw output. The only quest
 configuration (1). Tell the user the physical setup once, in one message (2), and carry on as if
 it is done: the checks show when it is not, and then you tell the user what to change.
 
-`SKILL_DIR` is this skill's folder (normally `~/.claude/skills/datax-capi-maxim`). The `datax-capi`
+`SKILL_DIR` is this skill's folder (normally `~/.claude/skills/datax-capi-maxim`). The `datax-no-os`
 skill sent you here; the output contract and the `serial-log` console viewer are defined in it
 (its `SKILL.md`, installed next to this skill).
 The workspace `WS` is `$CAPI_WORKSPACE`. The console viewer is the `serial-log` command (an
-alias for `SKILL_DIR/../datax-capi/scripts/serial-log.sh`): it shows the board console in the user's own
+alias for `SKILL_DIR/../datax-no-os/scripts/serial-log.sh`): it shows the board console in the user's own
 terminal and appends it to `~/serial.log`, which you read.
 
 ## Output contract
 
-Use the contract line from the `datax-capi` skill: `ADI DATAX CAPI: READY - <family> <board> <app>, <one reading line>` or `ADI DATAX CAPI: INCOMPLETE - <first step that failed or was skipped>`.
+Use the contract line from the `datax-no-os` skill: `ADI DATAX CAPI: READY - <family> <board> <app>, <one reading line>` or `ADI DATAX CAPI: INCOMPLETE - <first step that failed or was skipped>`.
 
 READY only when the app was built and flashed in this run, and either the console showed the check
 that `PMOD_README` names (an ID check or a register read-back) passing, followed by live readings
 (console app), or `iio_info` listed the IIO device `PMOD_README` names ("IIO device") with its
 channels and an `iio_attr` `raw` read gave a value (IIO app).
 
-## 1. Ask what to build
+## 1. Ask which hardware
 
-Ask the first two as multiple-choice questions in the same round, **every run**, even when the
-user already named a board or a Pmod. Use your harness's multiple-choice feature with exactly
+Ask both as multiple-choice questions, **every run**, even when the user already named a
+board or a Pmod. Ask them **one at a time**, each in its own call of the multiple-choice feature with a single
+question: a call with several questions ends with a review-and-submit step, and nobody should have
+to confirm. When the last answer arrives, start working at once: no recap of the answers, no "shall
+I start?", no confirmation. Use your harness's multiple-choice feature with exactly
 these options and do not ask in free text; if it has none, show each list numbered and ask for the
 number:
 
@@ -73,15 +77,13 @@ number:
    the "Identify the board" section of both board READMEs to the question.
 2. **Pmod:** `EVAL-ADXL355-PMDZ (accelerometer)`, `EVAL-AD5592R-PMDZ (ADC/DAC)`.
 
-Then read `BOARD_README` and `PMOD_README` in full.
+Then read `BOARD_README` and `PMOD_README` in full. Their "Validated" sections list the board and
+Pmod combinations that are known to work.
 
-3. **What should the app do?** Ask this in free text, and only when the request does not already
-   say what the app should do. Offer the "App ideas" from `PMOD_README` as hints, not a menu to be
-   limited to; the first idea there is the default. A request that names IIO (see the top) means
-   the IIO app: with the ADXL355 there is nothing more to ask, with the AD5592R say IIO is not
-   covered for it and offer the console app.
-
-Ask nothing you can answer from the tree, the READMEs or the datasheets.
+**Do not ask what the app should do.** Build the first idea in "App ideas" of `PMOD_README` (print
+the values once a second on the console). If the user's request already says what the app should do
+(a tilt angle, an LED, another range), build that instead, and a request that names IIO means the
+IIO app: with either Pmod there is nothing more to ask.
 
 ## 2. Set up and check
 
@@ -123,8 +125,8 @@ you if something does not answer." and then lists, numbered:
 - every step of the "Pmods through the FTHR-PMD-INTZ hat" setup list in `BOARD_README`;
 - the lines from the "Wiring" section of `PMOD_README` that apply to this app (for example the
   terminal line only for an app that reads a voltage);
-- for an IIO app: "No serial terminal open on the board's port: the IIO client needs it to
-  itself." (and no `serial-log` line below).
+- for an IIO app nothing about the serial port: you close the serial connection yourself in 6
+  (and there is no `serial-log` line below).
 
 Then check that the board is on USB, with the console pattern from `BOARD_README`, "USB and
 console". One bounded wait that ends by itself:
@@ -145,10 +147,11 @@ the board's USB cable into this computer", and wait again. With two matching ent
 user which port their board is on (they can unplug it and see which entry goes), and use that
 one.
 
-For a console app, then tell the user, and carry on: "In a second terminal, type `serial-log <port>` (the resolved
-path, for example `serial-log /dev/ttyACM0`) and leave it running. Close any other serial
+For a console app, then tell the user, and carry on: "In a second terminal, type `serial-log` (it finds the port by
+itself; with two boards plugged in, `serial-log <port>` with the resolved path, for example
+`serial-log /dev/ttyACM0`) and leave it running. Close any other serial
 terminal on that port: two readers split the text." If their terminal says
-`serial-log: command not found`, they run `SKILL_DIR/../datax-capi/scripts/serial-log.sh <port>` with the full
+`serial-log: command not found`, they run `SKILL_DIR/../datax-no-os/scripts/serial-log.sh` with the full
 path. Do not open the serial port yourself. You find out whether it is running from the log in 6.
 
 ## 3. Write the app
@@ -206,8 +209,10 @@ or leaves a silent board: check the board name against the user's answer in 1.
 
 ## 6. Show it working
 
-**IIO app.** The IIO client opens the board's port, so nothing else may read it (no `serial-log`).
-Ask the user before you reset the board, then reset it (`openocd -f build-maxim/<board>/openocd.cfg -c "adapter serial <serial>" -c "init; reset run; shutdown"`),
+**IIO app.** The IIO client opens the board's port, so nothing else may read it. Close the serial connection
+yourself first, without asking the user: `bash SKILL_DIR/../datax-no-os/scripts/free-port.sh <port>`
+(it pauses the user's `serial-log` and closes any other serial reader; it must print `port free`).
+Reset the board (`openocd -f build-maxim/<board>/openocd.cfg -c "adapter serial <serial>" -c "init; reset run; shutdown"`),
 then read with one bounded command that retries, because the first call after a flash or reset often times out (`<port>` is the
 `readlink -f` path from 2; globs in a URI are not expanded):
 
@@ -225,11 +230,11 @@ iio_attr -u $URI -c <device> <channel> raw        # one reading, e.g. adxl355 ac
 These commands only read: never give `iio_attr` a value to write unless the user asks. Show the
 device and channels and one converted value ((raw + offset) × scale), and say what it means. On
 "no answer after 30 seconds", or `0 devices`, go to 7. Then prompt the user to open Scopy: follow
-"Show an IIO device in Scopy" in the `datax-capi` skill with the same `<port>`, `<baud>`, `<device>`
-and `<channel>` (the device has no buffer: the Debugger and the Data Logger). Say Scopy has not been
-tried with this app yet.
+"Show an IIO device in Scopy" in the `datax-no-os` skill with the same `<port>`, `<baud>`, `<device>`
+and `<channel>` (the device has no buffer: the Debugger and the Data Logger).
 
-**Console app.** Leave the `serial-log` window from 2 running while you flash and reset (`BOARD_README`, "USB and
+**Console app.** If `~/.serial-log.pause` exists (an earlier IIO run paused the user's `serial-log`),
+remove it: `rm -f ~/.serial-log.pause`. Leave the `serial-log` window from 2 running while you flash and reset (`BOARD_README`, "USB and
 console", says whether the console survives a flash). Do not open the port yourself. You read
 the result from `~/serial.log`; the user does not report it.
 
@@ -282,10 +287,6 @@ what it shows. Give the next fix to try if that does not work.
 | Configure prints `cloning` | A repo is missing from the workspace: the setup is incomplete (2) |
 | Board reset-loops after a GPIO change | `BOARD_README`, "GPIO": drive only the pins the READMEs name |
 
-If the hardware still does not answer, prove the board with `$CAPI_WORKSPACE/capi-hello-world`
-(same build line, it prints `Hello, World! (#n)`): if that also fails, the problem is the board
-or the cable, not the Pmod.
-
 ## 8. Report
 
 Start with the output contract line, then:
@@ -294,7 +295,8 @@ Start with the output contract line, then:
 - The build line and result for the board used, and whether the other board's build passed.
 - Whether it was flashed, and a few console lines (ID or read-back check, then readings), or for
   an IIO app the `iio_info` device line and one reading with what it means.
-- What was not tested in this run, and any wrong reading you saw.
+- What was not done in this run (for example the other board's flash, or Scopy if the user did not
+  open it), and any wrong reading you saw.
 - Anything that looks wrong in capi-maxim or no-OS-click (code or README), as a proposed change;
   do not apply it.
 
@@ -310,12 +312,13 @@ Start with the output contract line, then:
   the EVAL-ADXL355-PMDZ and EVAL-AD5592R-PMDZ, one Pmod at a time.
 - Needs the user at the board for the hat, the Pmod, the jumpers and USB replugs; it assumes the
   setup is done and finds out from the checks.
-- Whether to use a no-OS-click driver or the Pmod's own register code is in `PMOD_README`.
+- The validated board and Pmod combinations are in each README's "Validated" section; whether to
+  use a no-OS-click driver or the Pmod's own register code is in `PMOD_README`.
 - Expects the CAPI workspace layout (`capi`, `capi-maxim`, `no-OS-click`, the MSDK) with its
   environment variables set in the login shell.
-- Reads `~/serial.log` and device listings itself; it does not open the serial port, and relies on
-  the user running `serial-log`.
-- IIO only with the EVAL-ADXL355-PMDZ, attribute-only (`iio_info` and `iio_attr` read the values;
-  there is no buffer, so `iio_rwdev` does not work), and not yet run
-  on hardware; the AD5592R is console only. The no-OS-click IIO example itself has no Maxim
+- Reads `~/serial.log` and device listings itself; it does not open the serial port (only the IIO
+  client does, after it has closed the serial connection with `free-port.sh`), and for a console app
+  it relies on the user running `serial-log`.
+- IIO with the EVAL-ADXL355-PMDZ and the EVAL-AD5592R-PMDZ, attribute-only (no buffer, no
+  streaming). The no-OS-click IIO example itself has no Maxim
   preset: the IIO app is written like the console app.
